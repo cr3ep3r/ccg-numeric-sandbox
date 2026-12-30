@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>卡牌数值沙盒｜CCG 数值验证</title>
+  <meta name="description" content="卡牌数值沙盒：21 张卡、两套 20 张卡组、随机/贪心/前瞻 AI 策略、10,000 场蒙特卡洛平衡验证与自动调参。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="side-mark">◆</div>
+      <div class="side-brand-text"><b>卡牌数值沙盒</b><span>数值工作台</span></div>
+    </div>
+    <nav class="side-nav" aria-label="功能导航">
+      <button type="button" class="nav-item active" data-view="overview"><span class="nav-num">⌂</span>工作台概览</button>
+      <div class="nav-group">分析</div>
+      <button type="button" class="nav-item" data-view="sim"><span>01</span>模拟与判定</button>
+      <button type="button" class="nav-item" data-view="replay"><span>02</span>单局体验</button>
+      <button type="button" class="nav-item" data-view="value"><span>03</span>费用-价值曲线</button>
+      <button type="button" class="nav-item" data-view="prob"><span>04</span>关键牌上手率</button>
+      <button type="button" class="nav-item" data-view="decks"><span>05</span>卡组与费用曲线</button>
+      <button type="button" class="nav-item" data-view="sens"><span>06</span>单卡敏感性</button>
+      <div class="nav-group">实验</div>
+      <button type="button" class="nav-item" data-view="matrix"><span>07</span>AI 策略对照</button>
+      <button type="button" class="nav-item" data-view="tune"><span>08</span>自动调参</button>
+      <div class="nav-group">说明</div>
+      <button type="button" class="nav-item" data-view="notes"><span>09</span>设计说明</button>
+    </nav>
+    <div class="side-footer">
+      <a class="side-play" href="play.html">打开可视化试玩桌 →</a>
+    </div>
+  </aside>
+  <div class="workarea">
+    <header class="topbar">
+      <div class="crumb">卡牌数值沙盒 <span>/</span> <b id="topbar-title">工作台概览</b></div>
+      <div class="topbar-actions">
+        <a class="btn btn-play btn-small" href="play.html">可视化试玩桌 →</a>
+      </div>
+    </header>
+    <main class="work-content">
+
+      <section class="view active" id="view-overview" data-view="overview">
+        <div class="overview-hero">
+          <div class="hero-inner">
+            <div class="eyebrow">CCG 卡牌对战与平衡验证</div>
+            <h1>卡牌数值沙盒</h1>
+            <p class="lead">
+              21 张卡、两套 20 张预设卡组、随机 / 贪心 / 前瞻 AI 策略、10,000 场蒙特卡洛、自动调参。
+              把“设计目标 → 公式 → 模拟 → 调参”跑成一个<strong>可复现</strong>的闭环。
+            </p>
+            <div class="hero-stats">
+              <div class="hs"><b id="hero-a">—</b><span>A 快攻胜率</span></div>
+              <div class="hs"><b id="hero-b">—</b><span>B 控制胜率</span></div>
+              <div class="hs"><b id="hero-first">—</b><span>先手胜率</span></div>
+              <div class="hs"><b id="hero-rounds">—</b><span>平均回合</span></div>
+              <div class="hs"><b id="hero-n">10,000</b><span>模拟场次</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="section-label">选择一个功能进入</div>
+        <div class="tool-grid" id="overview-tools">
+          <button type="button" class="tool-card" data-view="sim">
+            <span class="tool-num">01</span><b>模拟与平衡判定</b>
+            <p>10,000 场蒙特卡洛：胜率、先手胜率、平均回合、能量利用率与目标判定。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="replay">
+            <span class="tool-num">02</span><b>单局体验</b>
+            <p>自动回放逐事件日志，或简版手动试玩；也可打开独立可视化试玩桌。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="value">
+            <span class="tool-num">03</span><b>费用-价值曲线</b>
+            <p>16 张随从的拟合散点与价值表，法术与 AOE 单独核对。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="prob">
+            <span class="tool-num">04</span><b>关键牌上手率</b>
+            <p>超几何分布：20 张牌库，放 1 / 2 / 3 张时各回合抽到概率。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="decks">
+            <span class="tool-num">05</span><b>卡组与费用曲线</b>
+            <p>查看 / 增删卡组、编辑卡牌数值，改动后自动重算并重新模拟。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="sens">
+            <span class="tool-num">06</span><b>单卡敏感性</b>
+            <p>按卡组分别扰动 18 项，看看哪张卡是平衡“炸弹”。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="matrix">
+            <span class="tool-num">07</span><b>AI 策略对照</b>
+            <p>随机 / 快攻贪心 / 控制贪心 / 回合内前瞻，7 组对局比较操作水平对胜率的影响。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="tune">
+            <span class="tool-num">08</span><b>自动调参</b>
+            <p>单参数逐点搜索，或 2–3 个参数联合搜索最接近目标胜率的配置。</p><em>进入 →</em>
+          </button>
+          <button type="button" class="tool-card" data-view="notes">
+            <span class="tool-num">09</span><b>设计说明</b>
+            <p>设计目标、真实调参记录、假设与局限。</p><em>进入 →</em>
+          </button>
+          <a class="tool-card tool-card--play" href="play.html">
+            <span class="tool-num">PLAY</span><b>可视化试玩桌</b>
+            <p>独立战场界面：英雄血条、能量水晶、手牌卡面、目标高亮与战斗日志。</p><em>打开 →</em>
+          </a>
+        </div>
+        <div class="overview-tip">提示：左侧导航可随时切换模块；也可以用浏览器前进 / 后退或地址栏 <code>#sim</code>、<code>#tune</code> 等直接进入对应界面。</div>
+      </section>
+
+
+  <!-- 01 模拟与平衡判定 -->
+  <section class="view" id="view-sim" data-view="sim">
+<section class="panel" id="panel-sim">
+    <div class="panel-head">
+      <div class="num">01</div>
+      <div class="panel-title">
+        <h2>对局模拟与平衡判定</h2>
+        <p>两套预设卡组轮流先手，各跑一半；固定种子，结果可复现。</p>
+      </div>
+    </div>
+
+    <div class="sim-controls">
+      <label for="seed-input">随机种子</label>
+      <input id="seed-input" type="number" value="20261229" min="0" step="1">
+      <button id="run-sim-btn" class="btn" type="button">重新运行 10,000 场</button>
+      <button id="export-json-btn" class="btn btn-ghost" type="button">导出结果 JSON</button>
+      <button id="export-md-btn" class="btn btn-ghost" type="button">导出报告 MD</button>
+      <span id="sim-status" class="status">等待模拟…</span>
+    </div>
+
+    <div class="sim-top">
+      <div class="win-card">
+        <div class="rate-row"><span><i class="dot dot-a"></i>A 快攻</span><b id="win-a">—</b></div>
+        <div class="split-bar"><div id="win-bar-a" class="split-a"></div><div id="win-bar-b" class="split-b"></div></div>
+        <div class="rate-row rate-b"><span><i class="dot dot-b"></i>B 控制 / 法术组合</span><b id="win-b">—</b></div>
+        <div id="verdict-win" class="verdict">等待模拟…</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span>先手胜率</span><b id="first-rate">—</b><em id="verdict-first">目标 ≤ 55%</em></div>
+        <div class="kpi"><span>平均回合数</span><b id="avg-rounds">—</b><em id="verdict-rounds">目标 6–10</em></div>
+        <div class="kpi"><span>能量利用率（总体）</span><b id="energy-util">—</b><em id="energy-detail">—</em></div>
+        <div class="kpi"><span>样本 / 种子</span><b id="sample-count">—</b><em id="sample-seed">—</em></div>
+      </div>
+    </div>
+
+    <div class="chart-grid two">
+      <div class="chart-card">
+        <h3>回合数分布</h3>
+        <svg id="rounds-hist" class="chart" aria-label="回合数分布"></svg>
+      </div>
+      <div class="chart-card">
+        <h3>座位与关键指标</h3>
+        <div id="seat-stats" class="mini-list"></div>
+        <div id="sim-extra" class="mini-list mini-list--tight"></div>
+      </div>
+    </div>
+
+    <div id="verdict-summary" class="verdict-summary"></div>
+  </section>
+      </section>
+
+  <!-- 02 自动对战回放 -->
+  <section class="view" id="view-replay" data-view="replay">
+<section class="panel" id="panel-replay">
+    <div class="panel-head">
+      <div class="num">02</div>
+      <div class="panel-title">
+        <h2>单局体验：自动回放 / 手动试玩</h2>
+        <p>看同一套 AI 打一局，或者自己上手出牌、攻击、用英雄技能。</p>
+      </div>
+    </div>
+    <div class="mode-tabs" role="tablist">
+      <button id="tab-replay" class="mode-tab active" type="button" role="tab">自动回放</button>
+      <button id="tab-manual" class="mode-tab" type="button" role="tab">手动试玩（简版）</button>
+    </div>
+    <p class="hint play-cta">想要完整的战场卡牌界面？<a href="play.html">打开独立可视化试玩桌 →</a></p>
+    <div id="replay-view">
+      <div class="sim-controls">
+        <button id="replay-btn" class="btn btn-ghost" type="button">换一局回放</button>
+        <span id="replay-summary" class="status">—</span>
+      </div>
+      <div id="replay-log" class="log-box" aria-live="polite"></div>
+    </div>
+    <div id="manual-view" class="manual-view hidden">
+      <div class="sim-controls manual-controls">
+        <span class="manual-label">你控制：</span>
+        <button id="manual-side-a" class="btn btn-ghost btn-small active" type="button">A 快攻</button>
+        <button id="manual-side-b" class="btn btn-ghost btn-small" type="button">B 控制 / 法术组合</button>
+        <button id="manual-new-btn" class="btn" type="button">新开一局</button>
+        <span id="manual-status" class="status">—</span>
+      </div>
+      <div id="manual-game" class="manual-game"></div>
+      <p class="hint">操作：点击手牌出牌，需要目标时再点目标；点击己方可攻击的随从，再点敌方英雄或随从；敌方有嘲讽时只能先攻击嘲讽。对手由 AI 自动行动。</p>
+      <div id="manual-log" class="log-box log-box--short" aria-live="polite"></div>
+    </div>
+  </section>
+      </section>
+
+  <!-- 03 费用-价值曲线 -->
+  <section class="view" id="view-value" data-view="value">
+<section class="panel" id="panel-value">
+    <div class="panel-head">
+      <div class="num">03</div>
+      <div class="panel-title">
+        <h2>费用-价值曲线</h2>
+        <p>用白板随从拟合基准线，再看每张随从（身材 + 效果溢价）落在哪里；法术单独看。</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <svg id="value-chart" class="chart" aria-label="费用-价值曲线"></svg>
+    </div>
+    <div id="value-insight" class="insight"></div>
+    <div class="table-wrap">
+      <table id="value-table" class="data-table"></table>
+    </div>
+    <details class="fold">
+      <summary>法术与 AOE 的价值核对</summary>
+      <div class="table-wrap">
+        <table id="spell-table" class="data-table"></table>
+      </div>
+    </details>
+  </section>
+      </section>
+
+  <!-- 04 关键牌上手率 -->
+  <section class="view" id="view-prob" data-view="prob">
+<section class="panel" id="panel-prob">
+    <div class="panel-head">
+      <div class="num">04</div>
+      <div class="panel-title">
+        <h2>关键牌上手率</h2>
+        <p>超几何分布：20 张牌库，关键牌放 1 / 2 / 3 张，在不同回合抽到至少 1 张的概率。</p>
+      </div>
+    </div>
+    <div class="grid-prob">
+      <div class="chart-wrap">
+        <svg id="prob-chart" class="chart" aria-label="关键牌上手率曲线"></svg>
+      </div>
+      <div>
+        <div class="table-wrap">
+          <table id="prob-table" class="data-table"></table>
+        </div>
+        <div id="prob-insight" class="insight insight--small"></div>
+      </div>
+    </div>
+  </section>
+      </section>
+
+  <!-- 05 卡组与费用曲线 -->
+  <section class="view" id="view-decks" data-view="decks">
+<section class="panel" id="panel-decks">
+    <div class="panel-head">
+      <div class="num">05</div>
+      <div class="panel-title">
+        <h2>卡组与费用曲线</h2>
+        <p>快攻集中在 1–2 费；控制 / 法术组合覆盖 1–6 费。可直接用「− / ＋」「添加卡牌」改卡组，并在下方编辑卡牌数值。</p>
+      </div>
+    </div>
+    <div id="decks" class="decks"></div>
+    <div class="edit-toolbar">
+      <span id="edit-status" class="status">—</span>
+      <button id="reset-edit-btn" class="btn btn-ghost btn-small" type="button">恢复默认卡表与卡组</button>
+    </div>
+    <details class="fold editor-fold" id="card-editor-fold">
+      <summary>编辑卡牌数值（改攻击 / 生命 / 费用 / 法术效果）</summary>
+      <div class="table-wrap"><table id="card-editor" class="data-table editor-table"></table></div>
+      <p class="hint">修改任意数值后，费用-价值曲线、卡组费用统计与模拟会自动重算。卡组编辑：上一节每个卡组里用「− / ＋」或「添加卡牌」调整（两套卡组都必须正好 20 张，每张卡最多 3 张）。</p>
+    </details>
+  </section>
+      </section>
+
+  <!-- 06 单卡敏感性 -->
+  <section class="view" id="view-sens" data-view="sens">
+<section class="panel" id="panel-sens">
+    <div class="panel-head">
+      <div class="num">06</div>
+      <div class="panel-title">
+        <h2>单卡敏感性（快速粗筛）</h2>
+        <p>按卡组分别扰动：随从攻击 +1，法术效果值 +1；其他不变。看哪张卡对胜率影响最大。</p>
+      </div>
+    </div>
+    <div class="sim-controls">
+      <button id="sens-btn" class="btn btn-ghost" type="button">运行敏感性粗筛（18 项 × 1,000 场）</button>
+      <span id="sens-status" class="status">尚未运行</span>
+    </div>
+    <div id="sens-results" class="sens-results"></div>
+    <p class="hint">按卡组分别扰动：随从攻击 +1，法术效果值 +1（火球在两边都有，所以共 18 项）。每项 1,000 场，95% 置信区间约 ±3.1 个百分点，结果只用于判断方向。注意：敏感性会受 AI 策略影响——例如 A 的火球伤害 +1 反而降低胜率，是因为 AI 更早把火球用于打脸、放弃铺场，这是当前贪心 AI 的局限之一。</p>
+  </section>
+      </section>
+
+  <!-- 07 AI 策略对照 -->
+  <section class="view" id="view-matrix" data-view="matrix">
+<section class="panel" id="panel-matrix">
+    <div class="panel-head">
+      <div class="num">07</div>
+      <div class="panel-title">
+        <h2>AI 策略对照</h2>
+        <p>同一套卡组，换不同水平的操作策略：随机 / 快攻贪心 / 控制贪心 / 回合内前瞻，看“平衡”如何随玩家水平变化。</p>
+      </div>
+    </div>
+    <div class="sim-controls">
+      <button id="matrix-btn" class="btn btn-ghost" type="button">运行策略对照（7 组）</button>
+      <span id="matrix-status" class="status">尚未运行</span>
+    </div>
+    <div class="table-wrap"><table id="matrix-table" class="data-table"></table></div>
+    <p class="hint">说明：随机策略在合法动作中随机选择；贪心策略即页面默认的 aggro / control 权重。前瞻策略（lookahead）对每个可选动作先克隆状态并执行，再用同风格贪心把本回合剩余动作走完，按回合结束时的局面估值择优（A 快攻位偏抢血与己方场面，B 控制位偏保血与清场）。它只推演自己的当前回合，不做对手回合的博弈搜索。为控制耗时，前瞻组各跑 1,000 场，其余各 2,000 场。</p>
+  </section>
+      </section>
+
+  <!-- 08 自动调参 -->
+  <section class="view" id="view-tune" data-view="tune">
+<section class="panel" id="panel-tune">
+    <div class="panel-head">
+      <div class="num">08</div>
+      <div class="panel-title">
+        <h2>自动调参：给定目标胜率，搜索卡牌参数</h2>
+        <p>支持单参数逐点搜索，也支持同时搜索 2–3 个参数的组合，找出最接近目标 A 胜率的配置。</p>
+      </div>
+    </div>
+    <div class="mode-tabs" role="tablist">
+      <button id="tune-tab-single" class="mode-tab active" type="button" role="tab">单参数搜索</button>
+      <button id="tune-tab-multi" class="mode-tab" type="button" role="tab">多参数联合搜索</button>
+    </div>
+
+    <div id="tune-single-view">
+      <div class="tune-controls">
+        <label>卡牌 <select id="tune-card"></select></label>
+        <label>字段 <select id="tune-field"></select></label>
+        <label>目标 A 胜率 <input id="tune-target" type="number" value="50" min="20" max="80" step="0.5">%</label>
+        <label>最小值 <input id="tune-min" type="number" step="1"></label>
+        <label>最大值 <input id="tune-max" type="number" step="1"></label>
+        <label>步长 <input id="tune-step" type="number" value="1" min="1" max="5" step="1"></label>
+        <label>每点场次 <select id="tune-n"><option value="500">500</option><option value="1000" selected>1,000</option><option value="2000">2,000</option></select></label>
+        <button id="tune-run-btn" class="btn" type="button">开始搜索</button>
+        <button id="tune-apply-btn" class="btn btn-ghost" type="button" disabled>应用推荐值</button>
+        <span id="tune-status" class="status">选择卡牌与字段后开始搜索</span>
+      </div>
+      <div class="tune-grid">
+        <div class="chart-wrap"><svg id="tune-chart" class="chart" aria-label="自动调参曲线"></svg></div>
+        <div>
+          <div class="table-wrap"><table id="tune-table" class="data-table"></table></div>
+          <div id="tune-insight" class="insight insight--small"></div>
+        </div>
+      </div>
+      <p class="hint">搜索过程会临时修改该卡牌字段并逐点模拟，结束后自动恢复原值；只有点击「应用推荐值」才会真正写入卡表并触发重新模拟。下拉列表只列出当前 A/B 卡组中实际携带的卡牌——不在卡组里的卡改数值不会影响任何对局，想调扩展卡（如战利品贮藏者）请先用卡组编辑器把它加入卡组。若卡牌同时在 A、B 两套卡组中（如按默认卡组时的火球），修改会同时影响双方。</p>
+    </div>
+
+    <div id="tune-multi-view" class="hidden">
+      <div id="tune-param-list" class="tune-param-list"></div>
+      <div class="tune-controls tune-multi-controls">
+        <button id="tune-add-param-btn" class="btn btn-ghost" type="button">＋ 添加参数</button>
+        <label>目标 A 胜率 <input id="tune-multi-target" type="number" value="50" min="20" max="80" step="0.5">%</label>
+        <label>每个组合场次 <select id="tune-multi-n"><option value="300">300</option><option value="500" selected>500</option><option value="1000">1,000</option><option value="2000">2,000</option></select></label>
+        <button id="tune-multi-run-btn" class="btn" type="button">开始联合搜索</button>
+        <button id="tune-multi-apply-btn" class="btn btn-ghost" type="button" disabled>应用最优组合</button>
+        <span id="tune-multi-status" class="status">添加 1–3 个参数，设置范围后开始搜索</span>
+      </div>
+      <div id="tune-param-warn" class="hint"></div>
+      <div class="tune-grid">
+        <div class="chart-wrap"><svg id="tune-multi-chart" class="chart" aria-label="多参数联合搜索曲线"></svg></div>
+        <div>
+          <div class="table-wrap"><table id="tune-multi-table" class="data-table"></table></div>
+          <div id="tune-multi-insight" class="insight insight--small"></div>
+        </div>
+      </div>
+      <p class="hint">多参数联合搜索会枚举各参数取值的笛卡尔积（最多 3 个参数、最多 60 个组合），对每个组合跑同样的场次，按与目标 A 胜率的接近程度排序。搜索过程临时改值、结束后自动恢复；点「应用最优组合」才会一次性写入全部参数并重新跑 10,000 场。候选卡牌同样只列出当前 A/B 卡组里实际携带的卡。</p>
+    </div>
+  </section>
+      </section>
+
+  <!-- 09 设计说明 -->
+  <section class="view" id="view-notes" data-view="notes">
+<section class="panel" id="panel-notes">
+    <div class="panel-head">
+      <div class="num">09</div>
+      <div class="panel-title">
+        <h2>设计说明与调参记录</h2>
+        <p>这个 demo 想证明的是：数值不是填表，而是“定目标 → 建模型 → 验证 → 迭代”的闭环。</p>
+      </div>
+    </div>
+    <div class="notes">
+      <article class="note">
+        <h3>设计目标</h3>
+        <p>平均 6–10 回合、两套卡组胜率 45–55%、先手胜率 ≤ 55%、固定种子可复现。卡牌池 21 张，牌库 20 张，双方各带英雄技能（2 费打 1）。早期版本加入了卡牌 / 卡组编辑、结果导出与亡语关键词，后续加入 AI 策略对照、自动调参与回合内前瞻 AI（lookahead）。</p>
+      </article>
+      <article class="note">
+        <h3>调参记录（真实模拟）</h3>
+        <p>初始版本快攻只有约 10–13% 胜率：控制方的 AOE、嘲讽、治疗与抽牌组合过强，快攻随从身材落后。随后把治疗术改为 1 费回 3，并对 6 张快攻随从做身材修正（新兵 1/3、卫兵 2/4、骑士 4/4、冲锋兵 3/1、狂热者 3/1、工程师 2/2），后手补偿改为 5 张起手 + 首回合 1 枚硬币；又把 1 张狂热者换成第 3 张战地工程师补过牌（A 平均每局抽牌 8.97→9.66）。最终 10,000 场：A 51.60% / B 48.40%，先手 49.12%，平均 8.11 回合，总体能量利用率 80.3%。</p>
+      </article>
+      <article class="note">
+        <h3>假设与局限</h3>
+        <p>默认 AI 是两档确定性贪心（aggro / control），lookahead 也只是回合内的启发式前瞻（约 1,000 场/组，耗时约为贪心的 15–25 倍），不是最优玩家；只有两套卡组；没有换牌、卡牌收集、随机目标与更多关键词。胜率代表“这套 AI 之间的对局”；前瞻 AI 下快攻优势被放大（约 80% 对 20%），说明默认 50/50 的平衡依赖控制方贪心的操作局限，后续需要针对更强策略重新验证。效果溢价（嘲讽、减费、施法触发等）是初始假设，仍需更多实验校准。</p>
+      </article>
+    </div>
+  </section>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

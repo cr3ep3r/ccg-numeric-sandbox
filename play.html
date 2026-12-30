@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>卡牌数值沙盒｜可视化试玩桌</title>
+  <link rel="stylesheet" href="play.css">
+</head>
+<body>
+<div class="table-glow"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◆</span>
+    <div class="brand-text">
+      <b>卡牌数值沙盒</b>
+      <span>可视化试玩桌</span>
+    </div>
+  </div>
+
+  <div class="top-status">
+    <span id="turn-pill" class="turn-pill">你的回合</span>
+    <span id="round-label" class="round-label">第 1 轮</span>
+    <span id="seed-label" class="seed-label">种子 —</span>
+  </div>
+
+  <div class="top-actions">
+    <button id="side-a-btn" class="pill-btn active" type="button">我用 A 快攻</button>
+    <button id="side-b-btn" class="pill-btn" type="button">我用 B 控制</button>
+    <button id="new-game-btn" class="pill-btn primary" type="button">新开一局</button>
+    <a class="pill-btn ghost" href="index.html">返回分析页</a>
+  </div>
+</header>
+
+<main class="play-layout">
+  <aside class="left-rail">
+    <div id="enemy-hero" class="hero-panel enemy" data-mrole="enemyHero"></div>
+    <div id="player-hero" class="hero-panel player"></div>
+    <div class="action-stack">
+      <button id="hero-power-btn" class="action-btn" data-mrole="heroPower" type="button">英雄技能：2 费打 1</button>
+      <button id="end-turn-btn" class="action-btn end" data-mrole="endTurn" type="button">结束回合</button>
+      <button id="cancel-btn" class="action-btn cancel hidden" type="button">取消选择</button>
+      <div id="action-msg" class="action-msg"></div>
+    </div>
+  </aside>
+
+  <section class="battlefield">
+    <div class="side-zone enemy-zone">
+      <div class="zone-label"><span>对手场面</span><span id="enemy-board-count" class="zone-count">0 / 7</span></div>
+      <div class="minion-row" id="enemy-board"></div>
+    </div>
+
+    <div class="center-line">
+      <span class="line"></span>
+      <span id="battle-banner" class="battle-banner">轮到你行动</span>
+      <span class="line"></span>
+    </div>
+
+    <div class="side-zone player-zone">
+      <div class="zone-label"><span>你的场面</span><span id="player-board-count" class="zone-count">0 / 7</span></div>
+      <div class="minion-row" id="player-board"></div>
+    </div>
+
+    <div class="hand-zone">
+      <div class="hand-head">
+        <span>手牌 <b id="hand-count">0</b></span>
+        <span id="hand-hint" class="hand-hint">点击手牌出牌</span>
+      </div>
+      <div class="hand-row" id="player-hand"></div>
+    </div>
+  </section>
+
+  <aside class="right-rail">
+    <div class="log-card">
+      <div class="log-head">战斗日志</div>
+      <div id="battle-log" class="battle-log" aria-live="polite"></div>
+    </div>
+    <div class="tip-card">
+      <b>怎么玩</b>
+      <p>点击手牌出牌；需要目标时再点<b>高亮目标</b>。点击可攻击的己方随从，再点敌方英雄或随从；敌方有嘲讽时必须先解嘲讽。对手由 AI 自动行动。</p>
+    </div>
+  </aside>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>
